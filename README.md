@@ -9,17 +9,19 @@ The example accompanies Hasan Aykut Şatana’s [METU thesis](https://open.metu.
 Use 64-bit MATLAB on Windows. The supplied receiver binaries are Windows MEX files (`.mexw64`). The scripts use Communications Toolbox (`wgn`, `qammod`, `bi2de`) and MATLAB Coder (`coder.typeof`). The original MATLAB release is unspecified.
 
 1. Clone or download the repository. Keep the four MATLAB files and MEX binaries together.
-2. Open that directory as the MATLAB current folder. Use a fresh session because `main.m` clears the workspace and closes figures. Existing output files with matching names can be overwritten.
+2. Open that directory as the MATLAB current folder. Use a fresh session because `runWidebandUplink.m` clears the workspace and closes figures. Existing output files with matching names can be overwritten.
 3. Check that the binaries resolve to this folder, then run the entire script.
 
 ```matlab
 mexext                                  % Expected: mexw64
 which CalculateUserCodeCorrelations_mex
 which ReceiverIterations_mex
-main
+runWidebandUplink
 ```
 
 If MATLAB reports an invalid MEX file, check the platform, MATLAB release and runtime dependencies. The repository does not include the receiver source needed to rebuild the binaries.
+
+**Updating an older checkout?** The former entry point was `main.m`. Start a fresh run to create `UplinkUser` objects. For saved workspaces containing `User_Class` objects, use the original checkout. The BER and GMI result names are unchanged, but some intermediate variables have new names.
 
 ## Read the results
 
@@ -42,7 +44,7 @@ The SNR sweep writes `Data4Lc16N_antenna4.mat` and GMI figures in FIG and TIFF f
 
 ## Change the experiment
 
-Edit the configuration in [main.m](main.m) before running it.
+Edit the configuration in [runWidebandUplink.m](runWidebandUplink.m) before running it.
 
 | Setting | Default | Effect |
 | --- | --- | --- |
@@ -50,22 +52,22 @@ Edit the configuration in [main.m](main.m) before running it.
 | `NumberofUsers` | 16 | Fixed user count in the SNR sweep. |
 | `NAntenna`, `Nc`, `Lc` | 4, 8, 16 | Receive antennas, spreading length and channel taps. |
 | `NumberofRealization` | 1 | Number of channel and data realizations averaged per SNR. |
-| `NumberofRealizationRefreshCodes` | 50 | Correlation refresh interval. [Musa.m](Musa.m) independently refreshes codes on realization 1 and every 50th realization. |
+| `NumberofRealizationRefreshCodes` | 50 | Correlation refresh interval. [generateMusaCodebooks.m](generateMusaCodebooks.m) independently refreshes codes on realization 1 and every 50th realization. |
 
 **Loading sweep.** The default user range `1:2:32` ends at 31. For each user count the script loops through all SNR values, overwriting the loading entry each time. The saved loading curves therefore show the **last SNR point** (30 dB by default) and the last iteration. The horizontal variable is `Overloading_vector = UserVector./Nc`, even though the BER plot labels it as SNR. The script also increments `N` inside the user-count loop, so packet length grows during this sweep.
 
 ## From transmitted symbols to receiver estimates
 
-1. [Musa.m](Musa.m) draws bits, maps them to QAM symbols and forms normalized user codebooks.
-2. [User_Class.m](User_Class.m) stores per-user state, builds matched filters and generates correlated noise samples.
-3. [main.m](main.m) calls `CalculateUserCodeCorrelations_mex`, combines code correlations with channel responses and forms matched-filter observations.
+1. [generateMusaCodebooks.m](generateMusaCodebooks.m) draws bits, maps them to QAM symbols and forms normalized user codebooks.
+2. [UplinkUser.m](UplinkUser.m) stores per-user state, builds matched filters and generates correlated noise samples.
+3. [runWidebandUplink.m](runWidebandUplink.m) calls `CalculateUserCodeCorrelations_mex`, combines code correlations with channel responses and forms matched-filter observations.
 4. `ReceiverIterations_mex` returns BER and GMI by iteration. The script averages these values across realizations.
 
 ### Other receiver options
 
 The research covers more configurations than this example implements.
 
-- `SCMA_Constellation.m` displays constellation mappings. The SCMA branch in `main.m` has no signal generator.
+- `ScmaConstellation.m` displays constellation mappings. The SCMA branch in `runWidebandUplink.m` has no signal generator.
 - `MMSESIC` and `UMPAwMMSESIC` call `MMSE_SIC`, which is absent from the repository. The included hybrid MEX file alone does not complete this path.
 - `UMPAMFB` and `UMPAMU` have no active receiver calls in the supplied script.
 
