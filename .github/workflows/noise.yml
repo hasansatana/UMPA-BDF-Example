@@ -27,7 +27,7 @@ jobs:
           foreach ($dir in 'baseline','.') {
             $code = Get-Content "$dir/runWidebandUplink.m" -Raw
             $code = ($code -split '%% Plot results')[0]
-            $code = $code -replace '(?m)^.*coder.typeof.*$', ''
+            $code = $code -replace '(?m)^.*coder[.]typeof.*$', ''
             $code = $code.Replace('clear all',"rng(42,'twister');")
             $code = $code.Replace('NumberofRealization = 1;', 'NumberofRealization = 20;')
             $code = $code.Replace('BitErrorRate(:, Realization) = berByIteration;', 'states{snrIndex,Realization}=rng; BitErrorRate(:, Realization) = berByIteration;')
@@ -47,10 +47,8 @@ jobs:
             assert(isequal(old.states,states) && numel(states)==320 && isequal(old.SNRList,SNRList));
             out=[SNRList(:),old.biterrorrateSNR(end,:).',biterrorrateSNR(end,:).',old.GMISNR(end,:).',GMISNR(end,:).'];
             assert(all(isfinite(out(:))));
-            fprintf('EsN0 BER_old BER_new GMI_old GMI_new
-');
-            fprintf('RESULT %d %.10g %.10g %.10g %.10g
-',out.');
+            fprintf('EsN0 BER_old BER_new GMI_old GMI_new\n');
+            fprintf('RESULT %d %.10g %.10g %.10g %.10g\n',out.');
             writematrix(out,'paired.csv');
       - uses: actions/upload-artifact@v4
         with:
