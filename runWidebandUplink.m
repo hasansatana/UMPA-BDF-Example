@@ -10,6 +10,7 @@ M = 4;
 Nc = 8;
 Lc = 16;
 N = 100;
+saveFigures = true;
 if strcmp(OperationMode,'BERvLoading')
     UserVector = 1:2:32;
     SNRList = 30;
@@ -51,9 +52,29 @@ else
     rates = GMISNR;
     tag = 'Data';
 end
-figure; plot(horizontal,rates.'); grid on; xlabel(axisLabel); ylabel('s=1 symbol metric / Nc');
-figure; semilogy(horizontal,errors.'); grid on; xlabel(axisLabel); ylabel('BER');
+suffix = sprintf('%dLc%dN_antenna%d',M,Lc,NAntenna);
+roundNames = compose('Round %d',1:size(rates,1));
+if startsWith(ReceiverType,'UMPAw'), roundNames{1} = 'SIC'; end
+rateFig = figure;
+plot(horizontal,rates.','LineWidth',1.2); grid on
+xlabel(axisLabel); ylabel('s=1 information metric (bits/chip/user)'); title(ReceiverType);
+if size(rates,1)>1, legend(roundNames,'Location','southeast'); end
+berFig = figure;
+semilogy(horizontal,errors.','o-','LineWidth',1.2); grid on
+xlabel(axisLabel); ylabel('BER'); title(ReceiverType);
+if size(errors,1)>1, legend(roundNames,'Location','southwest'); end
+if saveFigures
+    if strcmp(OperationMode,'BERvLoading')
+        saveas(rateFig,['GMI_Overloading_M' suffix 'fig.fig']);
+        saveas(rateFig,['GMI_Overloading_SNR_M' suffix 'tif.tif']);
+        saveas(berFig,['FigSNR_M' suffix '.fig']);
+        saveas(berFig,['TiffSNR_M' suffix '.tif']);
+    else
+        saveas(rateFig,['GMI_SNR_M' suffix 'fig.fig']);
+        saveas(rateFig,['GMI_SNR_M' suffix 'tif.tif']);
+    end
+end
 outputFile = sprintf('%s%dLc%dN_antenna%d.mat',tag,M,Lc,NAntenna);
 save(outputFile,'biterrorrateSNR','biterrorrateMMSESNR','GMISNR','SNRList','ReceiverType',...
     'Backend','UserVector','Overloading_vector','GMIOverloading','biterrorrateOverloading',...
-    'M','Nc','Lc','N','NAntenna','NumberofRealization');
+    'OperationMode','M','Nc','Lc','N','NAntenna','NumberofRealization');

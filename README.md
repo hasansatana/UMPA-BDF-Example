@@ -1,75 +1,61 @@
 # UMPA-BDF for wideband MIMO–NOMA
 
-How does a receiver separate signals from 16 users sharing eight spreading chips in a multipath channel? This MATLAB example simulates a single-carrier uplink with four receive antennas. It measures **bit error rate (BER)** and **generalized mutual information (GMI)** across signal-to-noise ratios and receiver iterations.
+This MATLAB example separates 16 MUSA users sharing eight chips and four receive antennas. It compares UMPA-BDF with two ordered MMSE-SIC receivers and their hybrids under identical channels, symbols and noise. The [implementation notes](AUDIT.md) explain the changes from the historical example, the equations and the limits of the comparison.
 
-The example accompanies Hasan Aykut Şatana’s [METU thesis](https://open.metu.edu.tr/handle/11511/69234) and the [IEEE VTC 2024-Fall paper](https://ieeexplore.ieee.org/document/10757466) with Gökhan Muzaffer Güvensen. The research uses Ungerboeck observations for joint equalization and multiuser detection in code-domain NOMA. This repository illustrates the **MUSA + UMPA** path. A default run uses one random realization per SNR point, so its curves are illustrative.
+## Run
 
-## Run the example
-
-Use 64-bit MATLAB on Windows. The supplied receiver binaries are Windows MEX files (`.mexw64`). The scripts use Communications Toolbox (`wgn`, `qammod`, `bi2de`) and MATLAB Coder (`coder.typeof`). The original MATLAB release is unspecified.
-
-1. Clone or download the repository. Keep the four MATLAB files and MEX binaries together.
-2. Open that directory as the MATLAB current folder. Use a fresh session because `runWidebandUplink.m` clears the workspace and closes figures. Existing output files with matching names can be overwritten.
-3. Check that the binaries resolve to this folder, then run the entire script.
+Open this directory in MATLAB with Communications Toolbox. The verification environment uses Windows x64, MATLAB R2023b, Communications Toolbox, DSP System Toolbox and Signal Processing Toolbox. MATLAB Coder is unnecessary.
 
 ```matlab
-mexext                                  % Expected: mexw64
-which CalculateUserCodeCorrelations_mex
-which ReceiverIterations_mex
-runWidebandUplink
+testReceiver(false)                   % Pure MATLAB, no binary needed
+rng(42,'twister')
+runWidebandUplink                     % Plots BER and information metric
+results = compareReceivers(10,'matlab') % Paired smoke test, 10 packets per SNR
 ```
 
-If MATLAB reports an invalid MEX file, check the platform, MATLAB release and runtime dependencies. The repository does not include the receiver source needed to rebuild the binaries.
+[runWidebandUplink.m](runWidebandUplink.m) uses `Backend = 'auto'`. It selects the native core if MATLAB finds a matching MEX file. Set `Backend = 'matlab'` in that script for a source-only run, including on machines with an incompatible binary. Use `'mex'` to require a native UMPA core. The MMSE filters and front end always use MATLAB.
 
-**Updating an older checkout?** The former entry point was `main.m`. Start a fresh run to create `UplinkUser` objects. For saved workspaces containing `User_Class` objects, use the original checkout. The BER and GMI result names are unchanged, but some intermediate variables have new names.
+### Native build and verification
 
-## Read the results
-
-The default configuration uses 16 users, spreading length 8, 4-QAM, 16 channel taps and 100 data symbols before training. The user load is `K/Nc = 2` (200%). The sweep `SNRList = 0:2:30` contains 16 points.
-
-| Workspace variable | How to read it |
-| --- | --- |
-| `biterrorrateSNR(i,s)` | Mean BER at iteration `i` and SNR index `s` |
-| `GMISNR(i,s)` | Mean GMI at the same point, divided by spreading length `Nc` |
-| `SNRList(s)` | Symbol energy to noise density ratio in dB |
-
-For example, after a default run, inspect the final iteration across the sweep:
+The bundled [umpaCore_mex.mexw64](umpaCore_mex.mexw64) was built on Windows x64 with MATLAB R2023b. It implements the same interface as [ReceiverIterations.m](ReceiverIterations.m). With a compatible C++ compiler, build the [native source](umpaCore.cpp) for your active MATLAB installation as follows. Building replaces the local binary for that platform.
 
 ```matlab
-table(SNRList(:), biterrorrateSNR(end,:).', GMISNR(end,:).', ...
-    'VariableNames', {'EsN0_dB','BER','GMI_per_chip'})
+which umpaCore_mex -all
+testReceiver(true)    % Test a compatible prebuilt file if available
+mex -setup C++        % Configure once if needed
+buildReceiver
+testReceiver(true)    % Require the rebuilt binary
+results = compareReceivers(10,'mex')
 ```
 
-The SNR sweep writes `Data4Lc16N_antenna4.mat` and GMI figures in FIG and TIFF format to the current folder. The BER figure is displayed separately. The script does not fix a random seed.
+The [Windows workflow](.github/workflows/receiver.yml) tests the shipped MEX first, rebuilds it, tests again and runs the example and the paired comparison with 100 packets per SNR. Download the run artifact for the rebuilt MEX, paired CSV and MAT results.
 
-## Change the experiment
+## Choose a detector
 
-Edit the configuration in [runWidebandUplink.m](runWidebandUplink.m) before running it.
+Edit `ReceiverType` in the script or call [simulateMusa](simulateMusa.m) for one SNR.
 
-| Setting | Default | Effect |
+| Mode | First round | Remaining rounds |
 | --- | --- | --- |
-| `OperationMode` | `'BERvSNR'` | Use `'BERvLoading'` to vary the number of users. |
-| `NumberofUsers` | 16 | Fixed user count in the SNR sweep. |
-| `NAntenna`, `Nc`, `Lc` | 4, 8, 16 | Receive antennas, spreading length and channel taps. |
-| `NumberofRealization` | 1 | Number of channel and data realizations averaged per SNR. |
-| `NumberofRealizationRefreshCodes` | 50 | Correlation refresh interval. [generateMusaCodebooks.m](generateMusaCodebooks.m) independently refreshes codes on realization 1 and every 50th realization. |
+| `UMPA` | UMPA-BDF without future decisions | Five UMPA-BDF updates |
+| `CMFSIC` | Zero-lag CMF model from thesis Ch. 3 | None |
+| `UMPAwCMFSIC` | Zero-lag CMF-SIC | Five SIC-aided updates |
+| `MMSESIC` | Full-convolution block LMMSE-SIC | None |
+| `UMPAwMMSESIC` | Block LMMSE-SIC | Five SIC-aided updates |
 
-**Loading sweep.** The default user range `1:2:32` ends at 31. For each user count the script loops through all SNR values, overwriting the loading entry each time. The saved loading curves therefore show the **last SNR point** (30 dB by default) and the last iteration. The horizontal variable is `Overloading_vector = UserVector./Nc`, even though the BER plot labels it as SNR. The script also increments `N` inside the user-count loop, so packet length grows during this sweep.
+```matlab
+% K, Nc, Lc, antennas, M, data symbols, N0, frames, mode, backend
+[ber,rate,sicBer] = simulateMusa(16,8,16,4,4,100,0.1,10,'UMPAwMMSESIC','auto');
+```
 
-## From transmitted symbols to receiver estimates
+The default sweep uses 4-QAM, 16 taps, 100 data symbols per user, perfect channel knowledge, known boundaries and one realization at each point from 0 to 30 dB in 2 dB steps. Increase `NumberofRealization` for statistical comparisons. `OperationMode = 'BERvLoading'` sweeps 1, 3, ..., 31 users at 30 dB. The packet length stays fixed.
 
-1. [generateMusaCodebooks.m](generateMusaCodebooks.m) draws bits, maps them to QAM symbols and forms normalized user codebooks.
-2. [UplinkUser.m](UplinkUser.m) stores per-user state, builds matched filters and generates correlated noise samples.
-3. [runWidebandUplink.m](runWidebandUplink.m) calls `CalculateUserCodeCorrelations_mex`, combines code correlations with channel responses and forms matched-filter observations.
-4. `ReceiverIterations_mex` returns BER and GMI by iteration. The script averages these values across realizations.
+- `ber` and `rate` contain one value per round. `rate` is the symbol metric at s = 1 in bits per user symbol. `sicBer` is NaN when SIC is unused.
+- The example plots both curves and overwrites `Data4Lc16N_antenna4.mat` (or `OverloadingData4Lc16N_antenna4.mat` for loading) at the defaults. The script exports the metric plot as FIG and TIFF. The loading sweep also exports BER. Set `saveFigures = false` to skip figure exports.
+- `biterrorrateSNR(i,s)` gives BER and `GMISNR(i,s)` gives `rate/Nc` in bits per chip per user. Loading arrays record the final round. The SNR arrays in loading mode contain the final user count only.
 
-### Other receiver options
+## Scope and compatibility
 
-The research covers more configurations than this example implements.
-
-- `ScmaConstellation.m` displays constellation mappings. The SCMA branch in `runWidebandUplink.m` has no signal generator.
-- `MMSESIC` and `UMPAwMMSESIC` call `MMSE_SIC`, which is absent from the repository. The included hybrid MEX file alone does not complete this path.
-- `UMPAMFB` and `UMPAMU` have no active receiver calls in the supplied script.
+The active path supports synchronous rank-one MUSA. SCMA, genie-aided bounds, channel estimation and coding are outside this example. The [legacy](legacy/) folder preserves the four earlier MEX files for provenance. The new interface uses arrays and returns decisions and log scores. Old cell-array callers and saved user objects require the historical checkout.
 
 ## References and credits
 

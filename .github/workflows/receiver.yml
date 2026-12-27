@@ -20,7 +20,17 @@ jobs:
           products: Communications_Toolbox DSP_System_Toolbox Signal_Processing_Toolbox
       - uses: matlab-actions/run-command@v2
         with:
-          command: testReceiver(true); clear umpaCore_mex; buildReceiver; testReceiver(true); writetable(compareReceivers(10,'mex'),'paired.csv'); rng(42); set(groot,'defaultFigureVisible','off'); runWidebandUplink; assert(isequal(size(GMISNR),[6 16]) && all(isfinite(GMISNR),'all'))
+          command: >-
+            testReceiver(true);
+            clear umpaCore_mex;
+            buildReceiver;
+            testReceiver(true);
+            rng(42);
+            set(groot,'defaultFigureVisible','off');
+            runWidebandUplink;
+            assert(isequal(size(GMISNR),[6 16]) && all(isfinite(GMISNR),'all'));
+            assert(isfile('GMI_SNR_M4Lc16N_antenna4fig.fig') && isfile('GMI_SNR_M4Lc16N_antenna4tif.tif'));
+            writetable(compareReceivers(100,'mex'),'paired.csv');
       - uses: actions/upload-artifact@v4
         with:
           name: windows-receiver
