@@ -1,0 +1,28 @@
+name: Pilot CSI controls
+on:
+  push:
+    branches: [test/linear-controls]
+    paths: ['pilotControls.m', '.github/workflows/pilot.yml']
+permissions:
+  contents: read
+jobs:
+  controls:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: matlab-actions/setup-matlab@v2
+        with:
+          release: R2022b
+          products: Communications_Toolbox DSP_System_Toolbox Signal_Processing_Toolbox
+      - uses: matlab-actions/run-command@v2
+        with:
+          command: pilotControls
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pilot-controls
+          path: pilot_*.csv
+          if-no-files-found: error
+          retention-days: 7
