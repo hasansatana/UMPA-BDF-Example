@@ -175,7 +175,7 @@ for LoadingIndex = 1:numel(UserVector)
                             end
                         end
                         rnMF{userN, k} = observation;  % MF output for user n
-                        rnMFnoisy{userN, k} = observation + User{userN}.Receiver_Correlated_Noise(firstDataIndex, :).';  % Add the correlated noise sample indexed by firstDataIndex.
+                        rnMFnoisy{userN, k} = observation + User{userN}.Receiver_Correlated_Noise(k, :).';  % Sample the filtered noise at symbol k.
                         rnMF{userN, k} = rnMFnoisy{userN, k};
                     end
                 end

@@ -70,7 +70,8 @@ classdef UplinkUser < matlab.System & matlab.system.mixin.Propagates & matlab.sy
                 obj.Receiver_Correlated_Noise(:, s) = conv(obj.Receiver_Correlated_NoiseCMF, obj.MF_Coeff(:, s));
             end
 
-            obj.Receiver_Correlated_Noise = obj.Receiver_Correlated_Noise((Nc+lc):end, :);
+            % The combined matched filter has lc + Nc - 1 taps (one-based peak index).
+            obj.Receiver_Correlated_Noise = obj.Receiver_Correlated_Noise((lc + Nc - 1):end, :);
             obj.Receiver_Correlated_Noise = obj.Receiver_Correlated_Noise(1:Nc:end, :);
         end
 
