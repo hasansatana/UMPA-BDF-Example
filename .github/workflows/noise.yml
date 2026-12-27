@@ -1,0 +1,62 @@
+name: Paired noise comparison
+on:
+  push:
+    branches: [test/noise-comparison]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: e00f635578aa1ea1c417a11cf866b5f6ed058b6d
+          path: baseline
+          persist-credentials: false
+      - uses: matlab-actions/setup-matlab@v2
+        with:
+          release: R2022b
+          products: Communications_Toolbox DSP_System_Toolbox Signal_Processing_Toolbox
+      - name: Prepare identical headless sweeps, skipping only Coder metadata and plots
+        shell: pwsh
+        run: |
+          foreach ($dir in 'baseline','.') {
+            $code = Get-Content "$dir/runWidebandUplink.m" -Raw
+            $code = ($code -split '%% Plot results')[0]
+            $code = $code -replace '(?m)^.*coder.typeof.*$', ''
+            $code = $code.Replace('clear all',"rng(42,'twister');")
+            $code = $code.Replace('NumberofRealization = 1;', 'NumberofRealization = 20;')
+            $code = $code.Replace('BitErrorRate(:, Realization) = berByIteration;', 'states{snrIndex,Realization}=rng; BitErrorRate(:, Realization) = berByIteration;')
+            $code += "save('metrics.mat','states','SNRList','biterrorrateSNR','GMISNR');"
+            Set-Content "$dir/sweep.m" $code -Encoding ascii
+          }
+      - name: Original receiver inputs
+        uses: matlab-actions/run-command@v2
+        with:
+          command: cd baseline; sweep
+      - name: Corrected receiver inputs and paired differences
+        uses: matlab-actions/run-command@v2
+        with:
+          command: >-
+            sweep;
+            old=load('baseline/metrics.mat');
+            assert(isequal(old.states,states) && numel(states)==320 && isequal(old.SNRList,SNRList));
+            out=[SNRList(:),old.biterrorrateSNR(end,:).',biterrorrateSNR(end,:).',old.GMISNR(end,:).',GMISNR(end,:).'];
+            assert(all(isfinite(out(:))));
+            fprintf('EsN0 BER_old BER_new GMI_old GMI_new
+');
+            fprintf('RESULT %d %.10g %.10g %.10g %.10g
+',out.');
+            writematrix(out,'paired.csv');
+      - uses: actions/upload-artifact@v4
+        with:
+          name: paired-results
+          path: |
+            paired.csv
+            metrics.mat
+            baseline/metrics.mat
+          retention-days: 7
