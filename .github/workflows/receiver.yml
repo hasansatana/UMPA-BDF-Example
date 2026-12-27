@@ -15,7 +15,15 @@ jobs:
       - uses: matlab-actions/setup-matlab@v2
         with:
           release: R2023b
-          products: MATLAB_Coder Communications_Toolbox DSP_System_Toolbox Signal_Processing_Toolbox
+          products: Communications_Toolbox DSP_System_Toolbox Signal_Processing_Toolbox
       - uses: matlab-actions/run-command@v2
         with:
-          command: disp(version); disp(license('test','MATLAB_Coder')); mex -setup C++; codegen -config:mex probeCoder -args {zeros(3,1)}; assert(probeCoder_mex([1;2;3])==6)
+          command: buildReceiver; testReceiver(true); rng(42); set(groot,'defaultFigureVisible','off'); runWidebandUplink; assert(isequal(size(GMISNR),[6 16]) && all(isfinite(GMISNR),'all'))
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-receiver
+          path: |
+            umpaCore_mex.mexw64
+            Data4Lc16N_antenna4.mat
+          if-no-files-found: error
+          retention-days: 7
