@@ -25,6 +25,9 @@ function params = generateMusaCodebooks(users, realization, params)
             chipAlphabet = levels + j*levels';
             chipAlphabet = reshape(chipAlphabet, 1, numel(chipAlphabet));
             chipIndices = randi([1, gridSize^2], 1, Nc);
+            while ~any(chipAlphabet(chipIndices))
+                chipIndices = randi([1, gridSize^2], 1, Nc);
+            end
             for chipIndex = 1:Nc
                 sequence(chipIndex) = chipAlphabet(chipIndices(chipIndex));
             end

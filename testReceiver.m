@@ -56,6 +56,20 @@ for cfg = [1 1 1 1 4 1; 2 4 1 2 4 11; 3 4 9 2 16 9; 16 8 16 4 4 100].'
         assert(all(isfinite(gmi)) && all(gmi<=log2(M)+1e-10));
         if aided
             assert(isequal(s(:,:,:,1),sic));
+            if K<=3
+                % Direct Euclidean slice with past from this round and
+                % future from the previous round. Clamp same-time peers.
+                for t=1:T
+                    x = dec(:,:,1);
+                    x(:,1:t-1) = dec(:,1:t-1,2);
+                    for u=1:K
+                        hcol = B(:,(t-1)*K+u);
+                        res = y-B*a(x(:))+hcol*a(x(u,t));
+                        cost = -sum(abs(res-hcol*a.').^2,1).'/N0;
+                        assert(max(abs(s(:,u,t,2)-(cost-max(cost))))<1e-8);
+                    end
+                end
+            end
         elseif K==2 && Lc==1
             % A tree of two users has exact max-log marginal scores.
             for t=1:T
@@ -88,7 +102,30 @@ assert(r==0);
 s0 = zeros(2,1,2);
 [~,s] = ReceiverIterations([.1 2],reshape([1 .4],1,1,2),[-1;1],1,2,s0,false);
 assert(s(2,1,1,1)>s(1,1,1,1) && s(1,1,1,2)>s(2,1,1,2));
-for mode={'UMPA','MMSESIC','UMPAwMMSESIC'}
+% Independent white-noise case with orthogonal CMFs. The two SIC
+% implementations must agree, including after a cancellation.
+taps = reshape(eye(2),1,2,2);
+chips = [1 0;0 .7];
+a = qammod((0:3).',4,'UnitAveragePower',true);
+rx = nc(12,2);
+[~,~,H,y] = musaObservation(chips,taps,6,rx);
+[sic,ord] = MMSE_SIC(H,y,a,.32);
+[cs,co] = cmfSic(chips,taps,6,rx,a,.32);
+assert(max(abs(sic(:)-cs(:)))<1e-9 && isequal(ord,repmat(co,1,6)));
+% QPSK at Es/N0=0 dB. BER=Q(1), MI about 0.9719 bits/symbol.
+T = 20000;
+truth = randi(4,1,T);
+mf = reshape(a(truth),1,T)+nc(1,T);
+args = {mf,1,a,1,1,zeros(4,1,T),false};
+[dec,s] = ReceiverIterations(args{:});
+[b,r] = receiverMetrics(dec,s,truth);
+assert(abs(b-.158655)<.01 && abs(r-.97189)<.04);
+fprintf('QPSK 0 dB BER %.6f metric %.6f bits/symbol\n',b,r);
+if checkMex
+    [dm,sm] = umpaCore_mex(args{:});
+    assert(isequal(dm,dec) && max(abs(sm(:)-s(:)))<1e-9);
+end
+for mode={'UMPA','MMSESIC','UMPAwMMSESIC','CMFSIC','UMPAwCMFSIC'}
     rng(137);
     [b,g,m] = simulateMusa(4,4,6,2,4,10,.2,2,mode{1},'matlab');
     if checkMex

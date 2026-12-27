@@ -1,6 +1,6 @@
 % Wideband MUSA uplink. See README for receiver modes and data conventions.
 % Hasan Aykut Satana and Gokhan Muzaffer Guvensen
-ReceiverType = 'UMPA';  % UMPA, MMSESIC, or UMPAwMMSESIC
+ReceiverType = 'UMPA';  % UMPA, MMSESIC, UMPAwMMSESIC, CMFSIC or UMPAwCMFSIC
 Backend = 'auto';       % matlab, mex, or auto
 OperationMode = 'BERvSNR';
 NumberofUsers = 16;

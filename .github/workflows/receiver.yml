@@ -1,7 +1,9 @@
 name: Build and verify MUSA receiver
 on:
+  workflow_dispatch:
+  pull_request:
   push:
-    branches: [receiver/rebuild]
+    branches: [receiver/rebuild, master]
 permissions:
   contents: read
 jobs:
@@ -18,12 +20,13 @@ jobs:
           products: Communications_Toolbox DSP_System_Toolbox Signal_Processing_Toolbox
       - uses: matlab-actions/run-command@v2
         with:
-          command: buildReceiver; testReceiver(true); rng(42); set(groot,'defaultFigureVisible','off'); runWidebandUplink; assert(isequal(size(GMISNR),[6 16]) && all(isfinite(GMISNR),'all'))
+          command: testReceiver(true); clear umpaCore_mex; buildReceiver; testReceiver(true); writetable(compareReceivers(10,'mex'),'paired.csv'); rng(42); set(groot,'defaultFigureVisible','off'); runWidebandUplink; assert(isequal(size(GMISNR),[6 16]) && all(isfinite(GMISNR),'all'))
       - uses: actions/upload-artifact@v4
         with:
           name: windows-receiver
           path: |
             umpaCore_mex.mexw64
+            paired.csv
             Data4Lc16N_antenna4.mat
           if-no-files-found: error
           retention-days: 7
