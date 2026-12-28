@@ -45,7 +45,7 @@ The default sweep uses 4-QAM, 16 taps, 100 data symbols per user, perfect channe
 
 ## Scope and compatibility
 
-The active path supports synchronous rank-one MUSA. Genie-aided bounds, channel estimation and coding are outside this example. The [legacy](legacy/) folder preserves the original UMPA core and its two correlation helpers for provenance. The new interface uses arrays and returns decisions and log scores. Old cell-array callers and saved user objects require the historical checkout.
+The active path supports synchronous rank-one MUSA. Genie-aided bounds, channel estimation and coding are outside this example. The [legacy](legacy/) folder preserves the original UMPA core and its two correlation helpers for provenance. Both cores now take five inputs and return decisions and log scores. Update any direct calls to use `[dec,scores] = ReceiverIterations(mf,gram,alphabet,N0,rounds)` or the same arguments with `umpaCore_mex`. Replace any older local binary when updating the sources. Old cell-array callers and saved user objects require the historical checkout.
 
 ## References and credits
 
