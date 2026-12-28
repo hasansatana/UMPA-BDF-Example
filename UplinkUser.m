@@ -32,8 +32,6 @@ classdef UplinkUser < matlab.System & matlab.system.mixin.Propagates & matlab.sy
         Nantenna
         NumberofActiveMultiPathComponent = 0;
         Nc
-        Receiver_Correlated_NoiseCMF_SIC = [];
-        MMSE_SIC_Guess_Data_k;
         angular_spread_deltal = 10
         steering_vector_u = [];
         ro_coeff = 1;
@@ -65,7 +63,6 @@ classdef UplinkUser < matlab.System & matlab.system.mixin.Propagates & matlab.sy
                 obj.Receiver_Correlated_NoiseCMF(:, s) = conv(obj.Noise(:, s), obj.Channel_MF_Coeff(:, s));
             end
             obj.Receiver_Correlated_NoiseCMF = sum(obj.Receiver_Correlated_NoiseCMF, 2);
-            obj.Receiver_Correlated_NoiseCMF_SIC = obj.Receiver_Correlated_NoiseCMF(lc:end);
             for s = 1:size(obj.MF_Coeff, 2)
                 obj.Receiver_Correlated_Noise(:, s) = conv(obj.Receiver_Correlated_NoiseCMF, obj.MF_Coeff(:, s));
             end
@@ -97,25 +94,6 @@ classdef UplinkUser < matlab.System & matlab.system.mixin.Propagates & matlab.sy
             samplesWithPrefix = [TransmitData(end-obj.N_cp+1:end); TransmitData];
             ReceivedData = conv(samplesWithPrefix, obj.Channel_Response_k);
             obj.OneuserReceivedData = ReceivedData;
-        end
-
-        function Equalizer(obj, r_MF)
-            r_MF = r_MF(obj.Nc+1:end);
-            channelSpectrum = diag(fft(obj.Channel_Response_k), numel(r_MF));
-            equalizedSpectrum = pinv(channelSpectrum).*r_MF;
-            equalizedSamples = ifft(equalizedSpectrum);
-            obj.NOMA_samples = equalizedSamples(obj.N_cp+1:end);
-
-            samplesBySymbol = reshape(obj.NOMA_samples, 4, numel(obj.NOMA_samples)/4);
-
-            for k = 1:length(samplesBySymbol)
-                for i = 1:16
-                    distances(k, i) = norm(samplesBySymbol(:, k)- obj.Codebook(:, i));
-                end
-                [~, nearestIndex] = min(distances(k, :));
-                detectedSymbols(k) = nearestIndex -1;
-            end
-
         end
 
     end

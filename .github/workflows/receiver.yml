@@ -1,4 +1,4 @@
-name: Build and verify MUSA receiver
+name: Build and verify UMPA-BDF
 on:
   workflow_dispatch:
   pull_request:
@@ -21,7 +21,7 @@ jobs:
       - uses: matlab-actions/run-command@v2
         with:
           command: >-
-            testReceiver(true);
+            testReceiver();
             clear umpaCore_mex;
             buildReceiver;
             testReceiver(true);
@@ -30,13 +30,16 @@ jobs:
             runWidebandUplink;
             assert(isequal(size(GMISNR),[6 16]) && all(isfinite(GMISNR),'all'));
             assert(isfile('GMI_SNR_M4Lc16N_antenna4fig.fig') && isfile('GMI_SNR_M4Lc16N_antenna4tif.tif'));
-            writetable(compareReceivers(100,'mex'),'paired.csv');
+            for db = [0 6 10 14],
+            rng(4200+db,'twister');
+            [b,g] = simulateMusa(16,8,16,4,4,100,10^(-db/10),100,'UMPA','mex');
+            fprintf('UMPA %d dB BER %.15g metric %.15g\n',db,b(end),g(end)/8);
+            end;
       - uses: actions/upload-artifact@v4
         with:
           name: windows-receiver
           path: |
             umpaCore_mex.mexw64
-            paired.csv
             Data4Lc16N_antenna4.mat
           if-no-files-found: error
           retention-days: 7

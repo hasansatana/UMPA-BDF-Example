@@ -1,6 +1,6 @@
-% Wideband MUSA uplink. See README for receiver modes and data conventions.
+% Wideband MUSA uplink. See README for UMPA-BDF and data conventions.
 % Hasan Aykut Satana and Gokhan Muzaffer Guvensen
-ReceiverType = 'UMPA';  % UMPA, MMSESIC, UMPAwMMSESIC, CMFSIC or UMPAwCMFSIC
+ReceiverType = 'UMPA';
 Backend = 'auto';       % matlab, mex, or auto
 OperationMode = 'BERvSNR';
 NumberofUsers = 16;
@@ -24,14 +24,12 @@ GMIOverloading = zeros(size(UserVector));
 for LoadingIndex=1:numel(UserVector)
     K = UserVector(LoadingIndex);
     biterrorrateSNR = [];
-    biterrorrateMMSESNR = [];
     GMISNR = [];
     for snrIndex=1:numel(SNRList)
         SNRdB = SNRList(snrIndex);
         N0 = 10^(-SNRdB/10);
-        [ber,gmi,mmse] = simulateMusa(K,Nc,Lc,NAntenna,M,N,N0,NumberofRealization,ReceiverType,Backend);
+        [ber,gmi] = simulateMusa(K,Nc,Lc,NAntenna,M,N,N0,NumberofRealization,ReceiverType,Backend);
         biterrorrateSNR(:,snrIndex) = ber;
-        biterrorrateMMSESNR(snrIndex) = mmse;
         GMISNR(:,snrIndex) = gmi/Nc;
         fprintf('K=%d, Es/N0=%g dB, BER=%g, metric/Nc=%g\n',K,SNRdB,ber(end),gmi(end)/Nc);
     end
@@ -54,7 +52,6 @@ else
 end
 suffix = sprintf('%dLc%dN_antenna%d',M,Lc,NAntenna);
 roundNames = compose('Round %d',1:size(rates,1));
-if startsWith(ReceiverType,'UMPAw'), roundNames{1} = 'SIC'; end
 rateFig = figure;
 plot(horizontal,rates.','LineWidth',1.2); grid on
 xlabel(axisLabel); ylabel('s=1 information metric (bits/chip/user)'); title(ReceiverType);
@@ -75,6 +72,6 @@ if saveFigures
     end
 end
 outputFile = sprintf('%s%dLc%dN_antenna%d.mat',tag,M,Lc,NAntenna);
-save(outputFile,'biterrorrateSNR','biterrorrateMMSESNR','GMISNR','SNRList','ReceiverType',...
+save(outputFile,'biterrorrateSNR','GMISNR','SNRList','ReceiverType',...
     'Backend','UserVector','Overloading_vector','GMIOverloading','biterrorrateOverloading',...
     'OperationMode','M','Nc','Lc','N','NAntenna','NumberofRealization');

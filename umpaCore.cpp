@@ -22,12 +22,10 @@ static size_t dim(const mxArray *p,size_t i) {
 static void run(mxArray **out,const mxArray **in) {
     const auto K=dim(in[0],0), T=dim(in[0],1), M=dim(in[2],0), L=dim(in[1],2);
     const double n0=mxGetScalar(in[3]), count=mxGetScalar(in[4]);
-    const bool aided=mxIsLogicalScalarTrue(in[6]);
     check(K && T && L && M>=2 && std::isfinite(n0) && n0>0);
     check(count>=1 && count<=100 && count==std::floor(count));
     check(mxGetNumberOfDimensions(in[0])==2 && mxGetNumberOfDimensions(in[1])<=3);
     check(dim(in[1],0)==K && dim(in[1],1)==K && mxGetNumberOfElements(in[2])==M);
-    check(dim(in[5],0)==M && dim(in[5],1)==K && dim(in[5],2)==T && mxGetNumberOfDimensions(in[5])<=3);
     const size_t I=static_cast<size_t>(count);
     // Limit temporary sizes before multiplying dimensions.
     check(double(K)*K*M*M*L<=1e8 && double(K)*K*M*T<=1e8 && double(K)*T*M*I<=1e8);
@@ -56,14 +54,7 @@ static void run(mxArray **out,const mxArray **in) {
                 -std::norm(x)*sample(in[1],u+K*u).real())/n0;
         }
     }
-    if(aided) {
-        std::copy_n(mxGetDoubles(in[5]),M*K*T,score);
-        for(size_t i=0;i<K*T;i++){
-            auto s=score+M*i;
-            dec[i]=1+(std::max_element(s,s+M)-s);
-        }
-    }
-    for(size_t it=aided?1:0;it<I;it++) for(size_t t=0;t<T;t++) {
+    for(size_t it=0;it<I;it++) for(size_t t=0;t<T;t++) {
         std::fill(hist.begin(),hist.end(),0);
         std::fill(bias.begin(),bias.end(),0);
         std::fill(mu.begin(),mu.end(),0);
@@ -81,13 +72,10 @@ static void run(mxArray **out,const mxArray **in) {
             for(size_t j=0;j<pos;j++) {
                 const size_t v=rev?K-1-j:j;
                 for(size_t a=0;a<M;a++) {
-                    if(aided) msg[a]=pair(u,v,0,a,decision(v,t,0));
-                    else {
-                        msg[a]=-std::numeric_limits<double>::infinity();
-                        for(size_t b=0;b<M;b++) {
-                            const size_t ix=edge(v,u)+b;
-                            msg[a]=std::max(msg[a],pair(u,v,0,a,b)+(mu[ix]+hist[ix]));
-                        }
+                    msg[a]=-std::numeric_limits<double>::infinity();
+                    for(size_t b=0;b<M;b++) {
+                        const size_t ix=edge(v,u)+b;
+                        msg[a]=std::max(msg[a],pair(u,v,0,a,b)+(mu[ix]+hist[ix]));
                     }
                     msg[a]+=hist[edge(u,v)+a];
                 }
@@ -113,11 +101,10 @@ static void run(mxArray **out,const mxArray **in) {
     }
 }
 void mexFunction(int nlhs,mxArray **out,int nrhs,const mxArray **in){
-    check(nrhs==7 && nlhs==2);
-    for(int i=0;i<6;i++) check(mxIsDouble(in[i]) && !mxIsSparse(in[i]));
-    for(int i=3;i<6;i++) check(!mxIsComplex(in[i]));
+    check(nrhs==5 && nlhs==2);
+    for(int i=0;i<5;i++) check(mxIsDouble(in[i]) && !mxIsSparse(in[i]));
+    for(int i=3;i<5;i++) check(!mxIsComplex(in[i]));
     check(mxGetNumberOfElements(in[3])==1 && mxGetNumberOfElements(in[4])==1);
-    check(mxIsLogicalScalar(in[6]));
     try { run(out,in); }
     catch(const std::exception &e){mexErrMsgIdAndTxt("umpa:runtime","%s",e.what());}
 }

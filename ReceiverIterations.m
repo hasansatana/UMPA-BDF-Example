@@ -1,4 +1,4 @@
-function [decisions, scores] = ReceiverIterations(mf, gram, alphabet, N0, rounds, sic, aided)
+function [decisions, scores] = ReceiverIterations(mf, gram, alphabet, N0, rounds)
 %#codegen
 % UMPA-BDF for rank-one MUSA. Inputs contain no data labels.
 % gram(u,v,d+1) = H(:,u,t)' * H(:,v,t-d) for d >= 0.
@@ -11,7 +11,6 @@ D = size(gram,3)-1;
 assert(K>=1 && T>=1 && M>=2 && size(alphabet,2)==1);
 assert(size(gram,1)==K && size(gram,2)==K && D>=0);
 assert(N0>0 && isfinite(N0) && rounds>=1 && rounds<=100 && rounds==floor(rounds));
-assert(size(sic,1)==M && size(sic,2)==K && size(sic,3)==T);
 decisions = ones(K,T,rounds);
 scores = zeros(M,K,T,rounds);
 % 2.11-2.13. Cache real pair metrics with the destination candidate first.
@@ -28,18 +27,7 @@ for u=1:K
     end
 end
 nu = zeros(M,K,K,T);
-first = 1;
-if aided
-    scores(:,:,:,1) = sic;
-    for k=1:T
-        for u=1:K
-            [~,ix] = max(sic(:,u,k));
-            decisions(u,k,1) = ix;
-        end
-    end
-    first = 2;
-end
-for it=first:rounds
+for it=1:rounds
     for k=1:T
         history = zeros(M,K,K);
         bias = zeros(M,K);
@@ -73,13 +61,8 @@ for it=first:rounds
                     end
                     % Eq. 2.13 splits the interaction with previous decisions
                     % between the destination and the source of each edge.
-                    if aided
-                        % Eq. 3.12. Clamp the interferer to the SIC decision.
-                        msg = pair(:,decisions(v,k,1),u,v,1);
-                    else
-                        src = mu(:,v,u)+history(:,v,u);
-                        msg = max(pair(:,:,u,v,1)+repmat(src.',M,1),[],2);
-                    end
+                    src = mu(:,v,u)+history(:,v,u);
+                    msg = max(pair(:,:,u,v,1)+repmat(src.',M,1),[],2);
                     msg = msg+history(:,u,v);
                     nu(:,v,u,k) = msg-max(msg);
                 end
