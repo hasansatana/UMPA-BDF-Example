@@ -8,36 +8,27 @@ The default simulation detects **16 users sharing 8 chips per symbol** over a 16
 
 ## Example results
 
-**4-QAM · 200% load · 100 frames per point · Round 6**
+**4 RX antennas · 16 users · 8 chips/symbol · 4-QAM · 16 taps · 200% load**
 
-![Uncoded BER falls from 0.1984 to 0.0001906 while the symbol metric at s = 1 rises from 0.09186 to 0.24967 bits per chip per user between 0 and 14 dB.](docs/umpa-bdf-ber-gmi.svg)
+![BER and fixed-s symbol GMI versus Es/N0 for iterations 1 through 6 of UMPA-BDF.](docs/umpa-bdf-ber-gmi.svg)
 
-The markers show four measurements from the [verified MATLAB R2023b run](https://github.com/hasansatana/UMPA-BDF-Wideband-MIMO-NOMA/actions/runs/53046824765). Lines connect the measured points. The right panel shows the symbol metric used for generalized mutual information (GMI) at fixed `s = 1`. For 4-QAM and eight chips per symbol, its upper limit is 2/8 = 0.25 bits per chip per user.
+Each point averages **1,000 frames** (3.2 million uncoded bits). At each Es/N0, all six iterations use the same received frames. The curves for iterations 3–6 often overlap. At 10 dB, BER falls from 4.47% in iteration 1 to 0.466% in iteration 3 and 0.408% in iteration 6.
+
+The lower panel shows the symbol metric for generalized mutual information (GMI) at fixed `s = 1`. Its upper limit is 0.25 bits per chip per user. Mismatched scores can give negative values. The inset shows the full first iteration curve, including the negative estimates from 22 dB onward.
+
+[Measured values and error counts](docs/iterations.csv) · [MATLAB benchmark](benchmarkIterations.m) · [Verified run](https://github.com/hasansatana/UMPA-BDF-Wideband-MIMO-NOMA/actions/runs/53048211128)
 
 <details>
-<summary>Measured values and MATLAB reproduction steps</summary>
+<summary>Reproduce the 0–30 dB sweep</summary>
 
-| Es/N0 (dB) | Uncoded BER | Symbol metric (bits/chip/user) |
-| ---: | ---: | ---: |
-| 0 | 0.198446875 | 0.0918587829082455 |
-| 6 | 0.05439375 | 0.19234469039005 |
-| 10 | 0.00375625 | 0.245675586382914 |
-| 14 | 0.000190625 | 0.249672487704669 |
-
-Use the [MEX build](#mex-build) and the same seeds as the [verification workflow](.github/workflows/receiver.yml). Each frame contains 100 data symbols per user, giving 320,000 uncoded bits per SNR point.
+Run these commands from the repository root with a compatible [MEX build](#mex-build). Use `'matlab'` for the source-only version.
 
 ```matlab
-snrDb = [0 6 10 14];
-results = zeros(numel(snrDb),2);
-for k = 1:numel(snrDb)
-    db = snrDb(k);
-    rng(4200 + db,'twister')
-    [b,g] = simulateMusa(16,8,16,4,4,100,10^(-db/10),100,'UMPA','mex');
-    results(k,:) = [b(end) g(end)/8];
-end
-disp(array2table([snrDb(:) results], ...
-    'VariableNames',{'EsN0_dB','BER','MetricPerChipPerUser'}))
+results = benchmarkIterations('mex');
+writetable(results,'iterations.csv')
 ```
+
+The benchmark uses MATLAB R2023b with the rebuilt Windows MEX core. It sets `rng(4200 + db,'twister')` at each 2 dB step. Each frame has 100 data symbols per user. Data, channel taps and noise are redrawn every frame. Spreading sequences follow the [codebook generator](generateMusaCodebooks.m), which refreshes them on frame 1 and every 50th frame.
 
 </details>
 
