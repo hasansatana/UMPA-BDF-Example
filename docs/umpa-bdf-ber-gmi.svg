@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="420" viewBox="0 0 1080 420" role="img" aria-labelledby="title desc">
+  <title id="title">UMPA-BDF at 200% load, round 6</title>
+  <desc id="desc">As Es/N0 increases from 0 to 14 dB, uncoded BER falls from 0.1984 to 0.0001906. The symbol information metric at s = 1 rises from 0.09186 to 0.24967 bits per chip per user. Each point averages 100 frames.</desc>
+  <rect width="1080" height="420" fill="#ffffff" rx="12"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#152844">
+    <path d="M540 26 L540 393" stroke="#d9e3ed" stroke-width="1"/>
+    <text x="34" y="39" text-anchor="start" font-weight="700" font-size="24" fill="#152844">Uncoded BER</text>
+    <text x="34" y="66" text-anchor="start" font-weight="400" font-size="17" fill="#445875">Bit error rate, logarithmic scale</text>
+    <path d="M84 336 L488 336" stroke="#d9e3ed" stroke-width="1"/>
+    <text x="70" y="342" text-anchor="end" font-weight="400" font-size="17" fill="#445875">10⁻⁴</text>
+    <path d="M84 276 L488 276" stroke="#d9e3ed" stroke-width="1"/>
+    <text x="70" y="282" text-anchor="end" font-weight="400" font-size="17" fill="#445875">10⁻³</text>
+    <path d="M84 216 L488 216" stroke="#d9e3ed" stroke-width="1"/>
+    <text x="70" y="222" text-anchor="end" font-weight="400" font-size="17" fill="#445875">10⁻²</text>
+    <path d="M84 156 L488 156" stroke="#d9e3ed" stroke-width="1"/>
+    <text x="70" y="162" text-anchor="end" font-weight="400" font-size="17" fill="#445875">10⁻¹</text>
+    <path d="M84 96 L488 96" stroke="#d9e3ed" stroke-width="1"/>
+    <text x="70" y="102" text-anchor="end" font-weight="400" font-size="17" fill="#445875">1</text>
+    <path d="M84 96 L84 336" stroke="#d9e3ed" stroke-width="0.8"/>
+    <text x="84" y="362" text-anchor="middle" font-weight="400" font-size="17" fill="#445875">0</text>
+    <path d="M141.71 96 L141.71 336" stroke="#d9e3ed" stroke-width="0.8"/>
+    <text x="141.71" y="362" text-anchor="middle" font-weight="400" font-size="17" fill="#445875">2</text>
+    <path d="M199.43 96 L199.43 336" stroke="#d9e3ed" stroke-width="0.8"/>
+    <text x="199.43" y="362" text-anchor="middle" font-weight="400" font-size="17" fill="#445875">4</text>
+    <path d="M257.14 96 L257.14 336" stroke="#d9e3ed" stroke-width="0.8"/>
+    <text x="257.14" y="362" text-anchor="middle" font-weight="400" font-size="17" fill="#445875">6</text>
+    <path d="M314.86 96 L314.86 336" stroke="#d9e3ed" stroke-width="0.8"/>
+    <text x="314.86" y="362" text-anchor="middle" font-weight="400" font-size="17" fill="#445875">8</text>
+    <path d="M372.57 96 L372.57 336" stroke="#d9e3ed" stroke-width="0.8"/>
+    <text x="372.57" y="362" text-anchor="middle" font-weight="400" font-size="17" fill="#445875">10</text>
+    <path d="M430.29 96 L430.29 336" stroke="#d9e3ed" stroke-width="0.8"/>
+    <text x="430.29" y="362" text-anchor="middle" font-weight="400" font-size="17" fill="#445875">12</text>
+    <path d="M488 96 L488 336" stroke="#d9e3ed" stroke-width="0.8"/>
+    <text x="488" y="362" text-anchor="middle" font-weight="400" font-size="17" fill="#445875">14</text>
+    <path d="M84 96 L84 336" stroke="#94a6bb" stroke-width="1"/>
+    <path d="M84 336 L488 336" stroke="#94a6bb" stroke-width="1"/>
+    <text x="286" y="397" text-anchor="middle" font-weight="600" font-size="19" fill="#152844">Eₛ/N₀ (dB)</text>
+    <polyline points="84,138.14 257.14,171.87 372.57,241.51 488,319.19" fill="none" stroke="#005eb8" stroke-linejoin="round" stroke-width="3.5"/>
+    <circle cx="84" cy="138.14" r="6.8" stroke="white" stroke-width="2" fill="#005eb8"/>
+    <text x="98" y="128.14" text-anchor="start" font-weight="700" font-size="17" fill="#005eb8">0.1984</text>
+    <circle cx="257.14" cy="171.87" r="6.8" stroke="white" stroke-width="2" fill="#005eb8"/>
+    <text x="265.14" y="155.87" text-anchor="middle" font-weight="700" font-size="17" fill="#005eb8">0.05439</text>
+    <circle cx="372.57" cy="241.51" r="6.8" stroke="white" stroke-width="2" fill="#005eb8"/>
+    <text x="388.57" y="234.51" text-anchor="start" font-weight="700" font-size="17" fill="#005eb8">0.003756</text>
+    <circle cx="488" cy="319.19" r="6.8" stroke="white" stroke-width="2" fill="#005eb8"/>
+    <text x="450" y="323.19" text-anchor="end" font-weight="700" font-size="17" fill="#005eb8">0.0001906</text>
+    <text x="572" y="39" text-anchor="start" font-weight="700" font-size="24" fill="#152844">Symbol GMI at s = 1</text>
+    <text x="572" y="66" text-anchor="start" font-weight="400" font-size="17" fill="#445875">Bits per chip per user</text>
+    <path d="M622 336 L1026 336" stroke="#d9e3ed" stroke-width="1"/>
+    <text x="608" y="342" text-anchor="end" font-weight="400" font-size="17" fill="#445875">0.00</text>
+    <path d="M622 288 L1026 288" stroke="#d9e3ed" stroke-width="1"/>
+    <text x="608" y="294" text-anchor="end" font-weight="400" font-size="17" fill="#445875">0.05</text>
+    <path d="M622 240 L1026 240" stroke="#d9e3ed" stroke-width="1"/>
+    <text x="608" y="246" text-anchor="end" font-weight="400" font-size="17" fill="#445875">0.10</text>
+    <path d="M622 192 L1026 192" stroke="#d9e3ed" stroke-width="1"/>
+    <text x="608" y="198" text-anchor="end" font-weight="400" font-size="17" fill="#445875">0.15</text>
+    <path d="M622 144 L1026 144" stroke="#d9e3ed" stroke-width="1"/>
+    <text x="608" y="150" text-anchor="end" font-weight="400" font-size="17" fill="#445875">0.20</text>
+    <path d="M622 96 L1026 96" stroke="#d9e3ed" stroke-width="1"/>
+    <text x="608" y="102" text-anchor="end" font-weight="400" font-size="17" fill="#445875">0.25</text>
+    <path d="M622 96 L622 336" stroke="#d9e3ed" stroke-width="0.8"/>
+    <text x="622" y="362" text-anchor="middle" font-weight="400" font-size="17" fill="#445875">0</text>
+    <path d="M679.71 96 L679.71 336" stroke="#d9e3ed" stroke-width="0.8"/>
+    <text x="679.71" y="362" text-anchor="middle" font-weight="400" font-size="17" fill="#445875">2</text>
+    <path d="M737.43 96 L737.43 336" stroke="#d9e3ed" stroke-width="0.8"/>
+    <text x="737.43" y="362" text-anchor="middle" font-weight="400" font-size="17" fill="#445875">4</text>
+    <path d="M795.14 96 L795.14 336" stroke="#d9e3ed" stroke-width="0.8"/>
+    <text x="795.14" y="362" text-anchor="middle" font-weight="400" font-size="17" fill="#445875">6</text>
+    <path d="M852.86 96 L852.86 336" stroke="#d9e3ed" stroke-width="0.8"/>
+    <text x="852.86" y="362" text-anchor="middle" font-weight="400" font-size="17" fill="#445875">8</text>
+    <path d="M910.57 96 L910.57 336" stroke="#d9e3ed" stroke-width="0.8"/>
+    <text x="910.57" y="362" text-anchor="middle" font-weight="400" font-size="17" fill="#445875">10</text>
+    <path d="M968.29 96 L968.29 336" stroke="#d9e3ed" stroke-width="0.8"/>
+    <text x="968.29" y="362" text-anchor="middle" font-weight="400" font-size="17" fill="#445875">12</text>
+    <path d="M1026 96 L1026 336" stroke="#d9e3ed" stroke-width="0.8"/>
+    <text x="1026" y="362" text-anchor="middle" font-weight="400" font-size="17" fill="#445875">14</text>
+    <path d="M622 96 L622 336" stroke="#94a6bb" stroke-width="1"/>
+    <path d="M622 336 L1026 336" stroke="#94a6bb" stroke-width="1"/>
+    <text x="824" y="397" text-anchor="middle" font-weight="600" font-size="19" fill="#152844">Eₛ/N₀ (dB)</text>
+    <polyline points="622,247.82 795.14,151.35 910.57,100.15 1026,96.31" fill="none" stroke="#aa410d" stroke-linejoin="round" stroke-width="3.5"/>
+    <rect x="616" y="241.82" width="12" height="12" stroke="white" stroke-width="2" fill="#aa410d"/>
+    <text x="630" y="272.82" text-anchor="start" font-weight="700" font-size="17" fill="#aa410d">0.09186</text>
+    <rect x="789.14" y="145.35" width="12" height="12" stroke="white" stroke-width="2" fill="#aa410d"/>
+    <text x="769.14" y="136.35" text-anchor="middle" font-weight="700" font-size="17" fill="#aa410d">0.19234</text>
+    <rect x="904.57" y="94.15" width="12" height="12" stroke="white" stroke-width="2" fill="#aa410d"/>
+    <text x="910.57" y="129.15" text-anchor="middle" font-weight="700" font-size="17" fill="#aa410d">0.24568</text>
+    <rect x="1020" y="90.31" width="12" height="12" stroke="white" stroke-width="2" fill="#aa410d"/>
+    <text x="1025" y="126.31" text-anchor="end" font-weight="700" font-size="17" fill="#aa410d">0.24967</text>
+  </g>
+</svg>

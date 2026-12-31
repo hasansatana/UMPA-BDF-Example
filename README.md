@@ -1,10 +1,45 @@
 # UMPA-BDF receiver for wideband MIMO-NOMA
 
-Detect **16 users sharing 8 chips per symbol** over a 16-tap channel with four receive antennas. This repository implements the Ungerboeck-type message passing algorithm with bidirectional decision feedback (UMPA-BDF) in MATLAB, with an optional C++ MEX core.
+**UMPA-BDF** stands for **Ungerboeck-Type Message Passing Algorithm with Bidirectional Decision Feedback**. This MATLAB implementation includes an optional C++ MEX core.
 
-The simulation uses synchronous, rank-one MUSA spreading, known packet boundaries and perfect channel knowledge. It reports uncoded bit error rate (BER) and a symbol information metric after each of six rounds.
+The default simulation detects **16 users sharing 8 chips per symbol** over a 16-tap channel with four receive antennas. It assumes synchronous, rank-one MUSA spreading, known packet boundaries and perfect channel knowledge.
 
-[Quick start](#quick-start) · [Simulation settings](#simulation-settings) · [MEX build](#mex-build) · [Implementation notes](AUDIT.md) · [References](#references-and-credits)
+[Example results](#example-results) · [Quick start](#quick-start) · [Simulation settings](#simulation-settings) · [MEX build](#mex-build) · [Implementation notes](AUDIT.md) · [References](#references-and-credits)
+
+## Example results
+
+**4-QAM · 200% load · 100 frames per point · Round 6**
+
+![Uncoded BER falls from 0.1984 to 0.0001906 while the symbol metric at s = 1 rises from 0.09186 to 0.24967 bits per chip per user between 0 and 14 dB.](docs/umpa-bdf-ber-gmi.svg)
+
+The markers show four measurements from the [verified MATLAB R2023b run](https://github.com/hasansatana/UMPA-BDF-Wideband-MIMO-NOMA/actions/runs/53046824765). Lines connect the measured points. The right panel shows the symbol metric used for generalized mutual information (GMI) at fixed `s = 1`. For 4-QAM and eight chips per symbol, its upper limit is 2/8 = 0.25 bits per chip per user.
+
+<details>
+<summary>Measured values and MATLAB reproduction steps</summary>
+
+| Es/N0 (dB) | Uncoded BER | Symbol metric (bits/chip/user) |
+| ---: | ---: | ---: |
+| 0 | 0.198446875 | 0.0918587829082455 |
+| 6 | 0.05439375 | 0.19234469039005 |
+| 10 | 0.00375625 | 0.245675586382914 |
+| 14 | 0.000190625 | 0.249672487704669 |
+
+Use the [MEX build](#mex-build) and the same seeds as the [verification workflow](.github/workflows/receiver.yml). Each frame contains 100 data symbols per user, giving 320,000 uncoded bits per SNR point.
+
+```matlab
+snrDb = [0 6 10 14];
+results = zeros(numel(snrDb),2);
+for k = 1:numel(snrDb)
+    db = snrDb(k);
+    rng(4200 + db,'twister')
+    [b,g] = simulateMusa(16,8,16,4,4,100,10^(-db/10),100,'UMPA','mex');
+    results(k,:) = [b(end) g(end)/8];
+end
+disp(array2table([snrDb(:) results], ...
+    'VariableNames',{'EsN0_dB','BER','MetricPerChipPerUser'}))
+```
+
+</details>
 
 ## Quick start
 
